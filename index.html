@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11431A">
+  <meta name="description" content="LF AgroTech — Pesquisa agrícola inteligente em Embrapa, MAPA, AgroLink e SciELO.">
+  <title>LF AgroTech | Pesquisa agrícola inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+  <!-- O campo de busca é o da LF AgroTech;-->
+  <script>
+    window.__gcse = {
+      parsetags: 'onload',
+      searchCallbacks: {
+        web: {
+          rendered: function (gname) {
+            if (gname !== 'agroresults') return;
+            const aviso = document.getElementById('searchStatus');
+            if (aviso) aviso.textContent = 'Resultados carregados pelo Google. Confira a origem de cada publicação.';
+          }
+        }
+      }
+    };
+  </script>
+  <script id="googleCseScript" async src="https://cse.google.com/cse.js?cx=54bdb979c687e49ab"></script>
+</head>
+
+<body>
+  <button class="botao-menu-celular" type="button" id="mobileMenuToggle" aria-label="Abrir menu de navegação"
+    aria-expanded="false" aria-controls="barra-lateral">
+    <svg class="icone">
+      <use href="#icon-menu"></use>
+    </svg>
+  </button>
+  <div id="sidebarBackdrop" class="fundo-menu-lateral" hidden></div>
+
+  <aside class="barra-lateral" id="barra-lateral" aria-label="Navegação da LF AgroTech">
+    <a href="#inicio" class="marca" aria-label="LF AgroTech — Início">
+      <span class="simbolo-marca">LF</span>
+      <span class="area-nome-marca"><strong class="nome-marca">AgroTech</strong><small>INTELIGÊNCIA NO
+          CAMPO</small></span>
+    </a>
+
+    <div class="navegacao-lateral">
+      <p class="rotulo-lateral">ESPAÇO DE PESQUISA</p>
+      <nav aria-label="Menu principal" class="links-navegacao">
+        <a class="link-navegacao ativo" href="#inicio" data-nav="inicio"><svg class="icone">
+            <use href="icones/casa.svg#casa"></use>
+          </svg><span>Início</span><span class="ponto-status-navegacao" aria-hidden="true"></span></a>
+        <a class="link-navegacao" href="#pesquisa" data-nav="pesquisa"><svg class="icone">
+            <use href="icones/pesquisa.svg#pesquisa"></use>
+          </svg><span>Pesquisar</span></a>
+        <a class="link-navegacao" href="#fontes" data-nav="fontes"><svg class="icone">
+            <use href="icones/livro.svg#livro"></use>
+          </svg><span>Fontes</span></a>
+        <a class="link-navegacao" href="#resultados" data-nav="resultados"><svg class="icone">
+            <use href="icones/resultado.svg#resultado"></use>
+          </svg><span>Resultados</span></a>
+        <a class="link-navegacao" href="calculadoras.html" data-nav="calculadoras"><svg class="icone">
+            <use href="icones/calculadora.svg#calculadora"></use>
+          </svg><span>Calculadoras</span></a>
+        <a class="link-navegacao" href="#favoritos" data-nav="favoritos"><svg class="icone">
+            <use href="icones/marcador.svg#marcador"></use>
+          </svg><span>Favoritos</span></a>
+        <a class="link-navegacao" href="#sobre" data-nav="sobre"><svg class="icone">
+            <use href="icones/sobre.svg#sobre"></use>
+          </svg><span>Sobre</span></a>
+      </nav>
+    </div>
+
+    <div class="parte-inferior-lateral">
+      <div class="mensagem-lateral">
+        <span class="etiqueta-mensagem-lateral">DA CIÊNCIA À PRÁTICA</span>
+        <strong>Conhecimento que<br>faz o campo evoluir.</strong>
+        <p>Explore fontes confiáveis<br>e encontre novos caminhos.</p>
+      </div>
+      <div class="rodape-lateral"><span>LF AgroTech</span><small>Pesquisa. Conexão. Evolução.</small></div>
+    </div>
+  </aside>
+
+  <div class="estrutura-pagina" id="inicio">
+    <header class="cabecalho-superior">
+      <div class="titulo-superior"><span>PLATAFORMA DE PESQUISA AGRÍCOLA</span>
+        <p>Seu próximo avanço começa aqui.</p>
+      </div>
+      <div class="contagem-fontes"><svg class="icone">
+          <use href="#icon-check"></use>
+        </svg> 4 fontes de referência</div>
+    </header>
+
+    <main>
+      <section class="destaque" id="pesquisa" aria-labelledby="heroTitle">
+        <div class="conteudo-destaque">
+          <div class="texto-destaque">
+            <span class="rotulo-destaque">CONHECIMENTO QUE CULTIVA O FUTURO</span>
+            <h1 id="heroTitle">Pesquisa agrícola inteligente<br class="quebra-desktop"> para transformar informação<br
+                class="quebra-desktop"> em prática.</h1>
+            <p>Pesquise em fontes confiáveis como Embrapa, MAPA, AgroLink e SciELO<br class="quebra-desktop"> com uma
+              experiência moderna e profissional.</p>
+          </div>
+          <div class="acoes-destaque">
+            <form class="formulario-pesquisa" id="searchForm" role="search">
+              <svg class="icone icone-pesquisa">
+                <use href="icones/pesquisa.svg#pesquisa"></use>
+              </svg>
+              <label class="apenas-leitor-tela" for="searchInput">O que você quer descobrir sobre o agro?</label>
+              <input id="searchInput" type="search" name="q" placeholder="O que você quer descobrir sobre o agro?"
+                autocomplete="off" maxlength="250" required>
+              <button class="botao-pesquisar" type="submit"><span>Pesquisar nas 4 fontes</span><svg class="icone">
+                  <use href="#icon-arrow-right"></use>
+                </svg></button>
+            </form>
+            <div class="linha-filtro-fontes" role="group" aria-label="Pesquisar por fonte">
+              <span class="rotulo-filtro">BUSCAR EM</span>
+              <div class="filtros-fontes">
+                <button class="botao-fonte selecionado" data-source="all" aria-pressed="true" type="button">Todas as
+                  fontes</button>
+                <button class="botao-fonte" data-source="embrapa" aria-pressed="false" type="button">Embrapa</button>
+                <button class="botao-fonte" data-source="mapa" aria-pressed="false" type="button">MAPA</button>
+                <button class="botao-fonte" data-source="agrolink" aria-pressed="false" type="button">AgroLink</button>
+                <button class="botao-fonte" data-source="scielo" aria-pressed="false" type="button">SciELO</button>
+              </div>
+            </div>
+            <p class="nota-destaque">Uma busca. Quatro perspectivas para ir além.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aparece somente após uma pesquisa. A página inicial permanece como no Figma. -->
+      <section class="painel-resultados" id="resultados" aria-labelledby="resultHeading" hidden>
+        <div class="topo-secao titulo-resultados">
+          <div><span class="rotulo-secao">SUA PESQUISA</span>
+            <h2 id="resultHeading">Resultados da pesquisa agrícola</h2>
+            <p id="querySummary"></p>
+          </div>
+          <button id="saveQuery" class="salvar-pesquisa" type="button" aria-label="Salvar pesquisa nos favoritos"><svg
+              class="icone">
+              <use href="icones/marcador.svg#marcador"></use>
+            </svg><span>Salvar pesquisa</span></button>
+        </div>
+        <p class="status-pesquisa" id="searchStatus" role="status" aria-live="polite">Carregando resultados...</p>
+        <div class="resultados-google">
+          <div id="googleResults" class="gcse-searchresults-only" data-gname="agroresults" data-autoSearchOnLoad="false"
+            data-linkTarget="_blank"></div>
+        </div>
+        <div class="alternativas-pesquisa">Se os resultados não aparecerem, <a id="cseExternalLink"
+            href="https://cse.google.com/cse?cx=54bdb979c687e49ab" target="_blank" rel="noopener noreferrer">abra no
+            Google</a> ou tente uma <a id="googleExternalLink" href="https://www.google.com/search?q=agricultura"
+            target="_blank" rel="noopener noreferrer">pesquisa alternativa</a>.</div>
+      </section>
+
+      <section class="painel-favoritos" id="favoritos" aria-labelledby="favoritesTitle" hidden>
+        <div class="topo-secao">
+          <div><span class="rotulo-secao">CONSULTAS SALVAS</span>
+            <h2 id="favoritesTitle">Suas pesquisas favoritas</h2>
+            <p>Salvas neste navegador, neste dispositivo.</p>
+          </div>
+        </div>
+        <div class="lista-favoritos" id="favoritesList"></div>
+      </section>
+
+      <section class="secao-fontes" id="fontes" aria-labelledby="sourcesTitle">
+        <div class="topo-secao">
+          <div>
+            <h2 id="sourcesTitle">Conhecimento de quem entende do campo.</h2>
+            <p>Quatro fontes de referência. Diferentes caminhos para a mesma evolução.</p>
+          </div>
+          <span class="legenda-direita">EXPLORE AS FONTES</span>
+        </div>
+        <div class="cartoes-fontes">
+          <article class="cartao-fonte">
+            <div class="imagem-fonte"><img src="img/embrapa.jpg"
+                alt="Pesquisadora avaliando mudas em uma estufa agrícola" loading="lazy"><span
+                class="categoria-imagem">PESQUISA E TECNOLOGIA</span></div>
+            <div class="informacoes-fonte">
+              <h3>Embrapa</h3>
+              <p>Ciência e soluções para uma<br> agricultura mais sustentável.</p><button type="button"
+                data-explore="embrapa" class="link-explorar">Explorar fonte <svg class="icone">
+                  <use href="#icon-arrow-diagonal"></use>
+                </svg></button>
+            </div>
+          </article>
+          <article class="cartao-fonte">
+            <div class="imagem-fonte"><img src="img/mapa.png"
+                alt="Visão aérea de uma propriedade agrícola com instalações de produção" loading="lazy"><span
+                class="categoria-imagem">POLÍTICAS E REGULAÇÃO</span></div>
+            <div class="informacoes-fonte">
+              <h3>MAPA</h3>
+              <p>Informações oficiais, normas<br> e diretrizes para o setor agro.</p><button type="button"
+                data-explore="mapa" class="link-explorar">Explorar fonte <svg class="icone">
+                  <use href="#icon-arrow-diagonal"></use>
+                </svg></button>
+            </div>
+          </article>
+          <article class="cartao-fonte">
+            <div class="imagem-fonte"><img src="img/agrolink.png" alt="Plantação de trigo iluminada pelo sol"
+                loading="lazy"><span class="categoria-imagem">INFORMAÇÃO DO AGRO</span></div>
+            <div class="informacoes-fonte">
+              <h3>AgroLink</h3>
+              <p>Notícias, cotações e conteúdos<br> para o dia a dia no campo.</p><button type="button"
+                data-explore="agrolink" class="link-explorar">Explorar fonte <svg class="icone">
+                  <use href="#icon-arrow-diagonal"></use>
+                </svg></button>
+            </div>
+          </article>
+          <article class="cartao-fonte">
+            <div class="imagem-fonte"><img src="img/scielo.png"
+                alt="Microscópio e plantas em um laboratório de pesquisa" loading="lazy"><span
+                class="categoria-imagem">PRODUÇÃO CIENTÍFICA</span></div>
+            <div class="informacoes-fonte">
+              <h3>SciELO</h3>
+              <p>Artigos e estudos científicos<br> para aprofundar sua pesquisa.</p><button type="button"
+                data-explore="scielo" class="link-explorar">Explorar fonte <svg class="icone">
+                  <use href="#icon-arrow-diagonal"></use>
+                </svg></button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="banner-inovacao" id="sobre" aria-labelledby="innovationTitle">
+        <div class="conteudo-inovacao"><span class="rotulo-inovacao">INOVAÇÃO AGRÍCOLA</span>
+          <h2 id="innovationTitle">O futuro do agro começa com conhecimento.</h2>
+          <p>Conecte ciência, tecnologia e informação às decisões no campo.</p><a href="#fontes"
+            class="link-inovacao">Conheça a LF AgroTech <svg class="icone">
+              <use href="#icon-arrow-diagonal"></use>
+            </svg></a>
+        </div>
+      </section>
+    </main>
+    <footer class="rodape-site"><span>© Laieskha Ferreira • Conhecimento para cultivar o
+        futuro.</span><span>Embrapa&nbsp; · &nbsp;MAPA&nbsp; · &nbsp;AgroLink&nbsp; · &nbsp;SciELO</span></footer>
+  </div>
+</body>
+</html>

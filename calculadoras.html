@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1B0E"><meta name="description" content="Calculadoras agronômicas LF AgroTech: semeadura, população, calagem, gessagem, fertilizantes, pulverização e produtividade.">
+<title>Central de Cálculos Agronômicos | LF AgroTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="calculadoras.css">
+<script defer src="calculadoras.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="biblioteca-icones" xmlns="http://www.w3.org/2000/svg">
+<symbol id="icon-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="icon-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/></symbol>
+<symbol id="icon-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="icon-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+<symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+<button class="botao-menu-celular" type="button" id="mobileMenuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="barra-lateral"><svg class="icone"><use href="#icon-menu"></use></svg></button>
+<div id="sidebarBackdrop" class="fundo-menu-lateral" hidden></div>
+<aside class="barra-lateral" id="barra-lateral" aria-label="Menu da LF AgroTech">
+<a class="marca" href="index.html#inicio"><span class="simbolo-marca">LF</span><span class="area-nome-marca"><strong class="nome-marca">AgroTech</strong><small>INTELIGÊNCIA NO CAMPO</small></span></a>
+<div class="navegacao-lateral"><p class="rotulo-lateral">ESPAÇO DE PESQUISA</p><nav class="links-navegacao" aria-label="Navegação principal">
+<a class="link-navegacao" href="index.html#inicio"><svg class="icone"><use href="icones/casa.svg#casa"></use></svg><span>Início</span></a>
+<a class="link-navegacao" href="index.html#pesquisa"><svg class="icone"><use href="icones/pesquisa.svg#pesquisa"></use></svg><span>Pesquisar</span></a>
+<a class="link-navegacao" href="index.html#fontes"><svg class="icone"><use href="icones/livro.svg#livro"></use></svg><span>Fontes</span></a>
+<a class="link-navegacao" href="index.html#resultados"><svg class="icone"><use href="icones/resultado.svg#resultado"></use></svg><span>Resultados</span></a>
+<a class="link-navegacao ativo" href="calculadoras.html" aria-current="page"><svg class="icone"><use href="icones/calculadora.svg#calculadora"></use></svg><span>Calculadoras</span><span class="ponto-status-navegacao" aria-hidden="true"></span></a>
+<a class="link-navegacao" href="index.html#favoritos"><svg class="icone"><use href="icones/marcador.svg#marcador"></use></svg><span>Favoritos</span></a>
+<a class="link-navegacao" href="index.html#sobre"><svg class="icone"><use href="icones/sobre.svg#sobre"></use></svg><span>Sobre</span></a>
+</nav></div><div class="parte-inferior-lateral"><div class="mensagem-lateral"><span class="etiqueta-mensagem-lateral">DA CIÊNCIA À PRÁTICA</span><strong>Calcule com clareza.<br>Decida com fundamento.</strong><p>Oito culturas, diversas operações e fórmulas explicadas.</p></div><div class="rodape-lateral"><span>LF AgroTech</span><small>Pesquisa. Conexão. Evolução.</small></div></div>
+</aside>
+<div class="estrutura-pagina" id="inicio"><header class="cabecalho-superior"><div class="titulo-superior"><span>FERRAMENTAS AGRONÔMICAS</span><p>Planejamento para diferentes regiões do Brasil.</p></div><div class="contagem-fontes"><svg class="icone"><use href="#icon-check"></use></svg> 8 culturas · 7 cálculos</div></header>
+<main class="conteudo-calculadora">
+<section class="destaque-calculos" aria-labelledby="calcTitle">
+  <div class="conteudo-destaque-calculos">
+    <span class="rotulo-calculo">LF AGROTECH / CENTRAL AGRONÔMICA</span>
+    <h1 id="calcTitle">O conhecimento<br>vira cálculo<span class="ponto">.</span></h1>
+    <p>Selecione sua cultura, região e sistema de cultivo. Faça cálculos transparentes e consulte os critérios técnicos.</p>
+    <div class="etiquetas-destaque-calculos">
+      <span>8 CULTURAS</span><span>BRASIL INTEIRO</span><span>FÓRMULAS EXPLICADAS</span>
+    </div>
+  </div>
+  <div class="simbolo-destaque-calculos" aria-hidden="true">
+    <svg class="icone" viewBox="0 0 24 24">
+      <use href="icones/calculadora.svg#calculadora"></use>
+    </svg>
+  </div>
+</section>
+<div class="titulo-secao-calculo"><div><span class="rotulo-secao">SEU PLANEJAMENTO</span><h2>Central de cálculos agronômicos</h2><p>Configure a propriedade e escolha a ferramenta que deseja utilizar.</p></div><span class="etapa-calculo">Versão inicial funcional</span></div>
+<form id="agroForm" novalidate>
+<section class="painel-trabalho painel-cultivo" aria-labelledby="profileTitle"><div class="cabecalho-painel"><div><span class="legenda-pequena">01 / CONTEXTO DA LAVOURA</span><h3 id="profileTitle">Dados do cultivo</h3></div><span class="icone-redondo">01</span></div>
+<div class="grade-campos tres-colunas">
+<div class="campo-calculo"><label for="crop">Cultura</label><select id="crop" name="crop"><option value="milho">Milho</option><option value="soja">Soja</option><option value="trigo">Trigo</option><option value="arroz">Arroz</option><option value="sorgo">Sorgo</option><option value="girassol">Girassol</option><option value="feijao">Feijão</option><option value="cana">Cana-de-açúcar</option></select></div>
+<div class="campo-calculo"><label for="uf">Estado (UF)</label><select id="uf" name="uf" required></select></div>
+<div class="campo-calculo"><label for="city">Município</label><select id="city" name="city"><option value="">Selecione o estado</option></select><input id="cityManual" name="cityManual" type="text" placeholder="Digite o município" maxlength="100" hidden><small id="cityMessage">Municípios via API pública do IBGE.</small></div>
+<div class="campo-calculo"><label for="water">Sistema hídrico</label><select id="water" name="water"><option value="sequeiro">Sequeiro</option><option value="irrigado">Irrigado</option></select></div>
+<div class="campo-calculo"><label for="planting">Sistema de implantação</label><select id="planting" name="planting"><option value="direto">Plantio direto</option><option value="convencional">Plantio convencional</option><option value="minimo">Cultivo mínimo</option><option value="transplantio">Transplantio / mudas</option><option value="outro">Outro / conforme a cultura</option></select></div>
+<div class="campo-calculo"><label for="area">Área a utilizar nos cálculos (ha)</label><input type="text" id="area" inputmode="decimal" value="1" placeholder="Ex.: 12,5"><small>1 ha = 10.000 m².</small></div>
+<div class="campo-calculo" id="waterDetail" hidden><label for="irrigation">Método de irrigação</label><select id="irrigation"><option value="aspersao">Aspersão</option><option value="pivo">Pivô central</option><option value="gotejamento">Gotejamento</option><option value="micro">Microaspersão</option><option value="sulco">Sulcos</option><option value="outro">Outro</option></select></div>
+<div class="campo-calculo"><label for="yieldGoal">Produtividade esperada (t/ha, opcional)</label><input id="yieldGoal" type="text" inputmode="decimal" placeholder="Ex.: 6,5"></div>
+</div></section>
+<section class="painel-trabalho" aria-labelledby="chooseTitle"><div class="cabecalho-painel"><div><span class="legenda-pequena">02 / SELEÇÃO DO CÁLCULO</span><h3 id="chooseTitle">O que deseja calcular?</h3></div></div>
+
+<div class="grade-ferramentas" role="group" aria-label="Cálculos disponíveis">
+<button type="button" class="botao-ferramenta ativo" data-tool="semeadura" aria-pressed="true"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/semente.svg#semente"></use></svg><span>Semeadura</span><small>Sementes por metro</small></button>
+<button type="button" class="botao-ferramenta" data-tool="populacao" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/planta.svg#planta"></use></svg><span>População</span><small>Plantas por hectare</small></button>
+<button type="button" class="botao-ferramenta" data-tool="calagem" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/trator.svg#trator"></use></svg><span>Calagem</span><small>Saturação por bases</small></button>
+<button type="button" class="botao-ferramenta" data-tool="gessagem" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/gesso.svg#gesso"></use></svg><span>Gessagem</span><small>Critério de textura</small></button>
+<button type="button" class="botao-ferramenta" data-tool="fertilizante" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/fertilizante.svg#fertilizante"></use></svg><span>Fertilizantes</span><small>Minerais e orgânicos</small></button>
+<button type="button" class="botao-ferramenta" data-tool="pulverizacao" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/pulverizador.svg#pulverizador"></use></svg><span>Calda</span><small>Regulagem de aplicação</small></button>
+<button type="button" class="botao-ferramenta" data-tool="produtividade" aria-pressed="false"><svg class="icone icone-ferramenta" aria-hidden="true"><use href="icones/produtividade.svg#produtividade"></use></svg><span>Produtividade</span><small>Estimativa de colheita</small></button>
+</div></section>
+<nav class="navegacao-etapas" aria-label="Ir para uma etapa do cálculo">
+  <a href="#dados-solo"><strong>03</strong><span>Análise de solo</span></a>
+  <a href="#parametros-operacao"><strong>04</strong><span>Parâmetros da operação</span></a>
+</nav>
+<div class="grade-area-trabalho">
+<section class="painel-trabalho painel-solo" id="dados-solo" aria-labelledby="soilTitle"><div class="cabecalho-painel"><div><span class="legenda-pequena">03 / DADOS DA ANÁLISE DE SOLO</span><h3 id="soilTitle">Análise de solo</h3></div><span class="rotulo-opcional">Opcional para alguns cálculos</span></div>
+<p class="introducao-secao-trabalho">Dados laboratoriais reunidos em uma seção própria. Na semeadura, o preenchimento desta etapa é opcional.</p>
+<div id="soilManual" class="conteudo-solo"><div class="grade-campos campos-solo">
+<div class="campo-calculo"><label for="soilPH">pH</label><input id="soilPH" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></div>
+<div class="campo-calculo"><label for="soilCTC">CTC pH 7 (cmolc/dm³)</label><input id="soilCTC" type="text" inputmode="decimal" placeholder="Ex.: 8,5"></div>
+<div class="campo-calculo"><label for="soilV">V atual (%)</label><input id="soilV" type="text" inputmode="decimal" placeholder="Ex.: 35"></div>
+<div class="campo-calculo"><label for="soilClay">Argila (%)</label><input id="soilClay" type="text" inputmode="decimal" placeholder="Ex.: 40"></div>
+<div class="campo-calculo"><label for="soilCa">Ca (cmolc/dm³)</label><input id="soilCa" type="text" inputmode="decimal" placeholder="Opcional"></div>
+<div class="campo-calculo"><label for="soilMg">Mg (cmolc/dm³)</label><input id="soilMg" type="text" inputmode="decimal" placeholder="Opcional"></div>
+<div class="campo-calculo"><label for="soilAl">Al (cmolc/dm³)</label><input id="soilAl" type="text" inputmode="decimal" placeholder="Opcional"></div>
+<div class="campo-calculo"><label for="soilP">P (mg/dm³)</label><input id="soilP" type="text" inputmode="decimal" placeholder="Método do laudo"></div>
+<div class="campo-calculo"><label for="soilK">K (mg/dm³)</label><input id="soilK" type="text" inputmode="decimal" placeholder="Unidade do laudo"></div>
+<div class="campo-calculo"><label for="soilDepth">Camada amostrada</label><select id="soilDepth"><option value="0-20">0–20 cm</option><option value="20-40">20–40 cm</option><option value="outro">Outra</option></select></div>
+</div><p class="dica-em-linha">Transcreva as unidades exatamente como no laudo. A interpretação de P e K depende do método analítico utilizado.</p></div>
+</section>
+<section class="painel-trabalho painel-operacao" id="parametros-operacao" aria-labelledby="operationTitle"><div class="cabecalho-painel"><div><span class="legenda-pequena">04 / PARÂMETROS DA OPERAÇÃO</span><h3 id="operationTitle">Semeadura</h3></div><span class="icone-redondo" id="operationIcon" aria-hidden="true"><svg class="icone"><use href="icones/semente.svg#semente"></use></svg></span></div><p id="operationSubtitle" class="descricao-secao">Informe população, espaçamento, germinação e perdas adicionais.</p><div id="operationFields" class="grade-campos"></div><div class="linha-acoes"><button class="botao-principal-calculo" type="submit" id="calculateBtn">Calcular <svg class="icone"><use href="#icon-arrow-right"></use></svg></button><button class="botao-secundario-calculo" type="button" id="clearResult">Limpar resultado</button></div><div id="formError" class="erro-calculo" role="alert" hidden></div></section>
+</div>
+<section class="painel-resultado-calculo painel-resultado" id="resultado-calculo" aria-labelledby="outputTitle">
+  <div class="topo-painel-calculo">
+    <div><span class="legenda-pequena">RESULTADO DETALHADO</span><h3 id="outputTitle">Aguardando dados</h3></div>
+    <span class="estado-resultado" id="resultState">Pronto para calcular</span>
+  </div>
+  <div class="grade-resultado">
+    <div class="metrica-principal">
+      <span class="rotulo-metrica" id="mainMetricLabel">RESULTADO PRINCIPAL</span>
+      <div class="valor-metrica-principal"><strong id="mainMetric">—</strong><span id="mainUnit"></span></div>
+      <p id="metricHint">Preencha os campos e clique em Calcular.</p>
+    </div>
+    <div class="detalhamento-resultado" id="resultBreakdown">
+      <span>As quantidades da área e os valores complementares serão exibidos aqui.</span>
+    </div>
+  </div>
+  <div class="cartao-formula">
+    <span class="legenda-pequena">FÓRMULA UTILIZADA</span>
+    <p id="formulaText">A fórmula geral aparecerá após o cálculo.</p>
+    <small id="formulaCalculation">Os valores usados aparecerão aqui.</small>
+    <small id="formulaDetail">A explicação das unidades aparecerá aqui.</small>
+  </div>
+  <div id="resultWarning" class="aviso-resultado">Esta calculadora não substitui recomendação agronômica regional nem análise profissional do solo.</div>
+  <div class="rodape-resultado">
+    <button class="botao-copiar" type="button" id="copyResult">Copiar resultado</button>
+    <button class="botao-copiar" type="button" id="printResult">Imprimir relatório em tabela</button>
+    <span id="copyStatus" role="status"></span>
+  </div>
+</section>
+
+</main><footer class="rodape-site"><span>© Laieskha Ferreira · Ferramentas de apoio ao estudo e planejamento.</span><span>As recomendações devem ser validadas por responsável técnico.</span></footer></div>
+
+<!-- Relatório independente: aparece apenas na impressão ou em Salvar como PDF do navegador. -->
+<section class="relatorio-impressao" id="printReport" aria-label="Relatório de cálculo agronômico para impressão">
+  <div class="cabecalho-relatorio-impressao"><div><strong class="logo-impressao">LF <span>AgroTech</span></strong><p>CENTRAL DE CÁLCULOS AGRONÔMICOS</p></div><div class="titulo-relatorio-impressao"><h1 id="printReportTitle">Relatório de cálculo</h1><p id="printReportDate"></p></div></div>
+  <div class="destaque-relatorio-impressao"></div>
+  <h2>1. Identificação da operação</h2>
+  <table class="tabela-impressao"><thead><tr><th scope="col">Informação</th><th scope="col">Dados informados</th></tr></thead><tbody id="printContextRows"></tbody></table>
+  <h2>2. Parâmetros utilizados</h2>
+  <table class="tabela-impressao"><thead><tr><th scope="col">Parâmetro</th><th scope="col">Valor</th></tr></thead><tbody id="printParameterRows"></tbody></table>
+  <h2>3. Resultados do cálculo</h2>
+  <table class="tabela-impressao tabela-resultados-impressao"><thead><tr><th scope="col">Indicador</th><th scope="col">Resultado</th></tr></thead><tbody id="printResultRows"></tbody></table>
+  <h2>4. Fórmula e observações</h2>
+  <table class="tabela-impressao"><tbody>
+    <tr><th scope="row">Fórmula geral</th><td id="printFormula"></td></tr>
+    <tr><th scope="row">Cálculo com os valores informados</th><td id="printCalculation"></td></tr>
+    <tr><th scope="row">Método e unidades</th><td id="printMethod"></td></tr>
+    <tr><th scope="row">Conferência técnica</th><td id="printWarning"></td></tr>
+  </tbody></table>
+  <p class="rodape-relatorio-impressao">Laieskha Ferreira · Cálculos matemáticos para planejamento. As faixas de conferência são alertas configuráveis, não recomendações universais de plantio.</p>
+</section>
+</body></html>
