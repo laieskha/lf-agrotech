@@ -2,67 +2,30 @@
  * LF AgroTech — Central de Cálculos Agronômicos.
  *
  * Guia rápido:
- * 1. Funções básicas: encontrar elementos, ler números e criar campos.
- * 2. Dados e avisos: culturas, produtos e faixas de população.
- * 3. Tela: selecionar uma ferramenta e mostrar seus campos.
- * 4. Cálculos: cada opção de "calcularResultado" corresponde a uma ferramenta.
- * 5. Resultado: mostrar na tela ou montar um relatório para impressão.
- * 6. Inicialização: carregar municípios e conectar os botões.
+ * calculadoras-comum.js: formatação, conversão e validação numérica.
+ * calculadoras-calculos.js: fórmulas puras e fatores de conversão.
+ * calculadoras-relatorios.js: montagem do relatório para impressão.
+ * Este arquivo: interface, contexto, municípios e relatórios.
  *
  * Os cálculos são transparentes e não prescrevem doses automaticamente.
  */
 (() => {
   "use strict";
-  // 1. Funções básicas para encontrar elementos, ler números e criar campos.
   // IDs como "seedDensity" são iguais aos do HTML; não os renomeie isoladamente.
   const elemento = (seletor, raiz = document) => raiz.querySelector(seletor);
   const elementos = (seletor, raiz = document) => [
     ...raiz.querySelectorAll(seletor),
   ];
-  const formatarNumero = (valor, casasDecimais = 2) =>
-    valor.toLocaleString("pt-BR", { maximumFractionDigits: casasDecimais });
-  const formatarDuasCasas = (valor) =>
-    valor.toLocaleString("pt-BR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  const formatarInteiro = (valor) =>
-    valor.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
-  const converterNumero = (valor) => {
-    const texto = String(valor ?? "")
-      .trim()
-      .replace(/\s/g, "");
-    if (!texto) return NaN;
-    // Milhar brasileiro (1.000.000 ou 70.000) e decimal com vírgula.
-    if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(texto))
-      return Number(texto.replace(/\./g, "").replace(",", "."));
-    // Números decimais sem agrupamento (7,5 ou 0.50).
-    if (/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(texto))
-      return Number(texto.replace(",", "."));
-    return NaN;
-  };
-  const lerNumeroObrigatorio = (
-    id,
-    { min = 0, max = 1e12, positive = false, label = id } = {},
-  ) => {
-    const campo = document.getElementById(id),
-      valor = converterNumero(campo?.value);
-    if (
-      !Number.isFinite(valor) ||
-      valor < min ||
-      (positive && valor <= 0) ||
-      valor > max
-    ) {
-      if (campo) {
-        campo.setAttribute("aria-invalid", "true");
-        campo.focus();
-      }
-      throw Error(
-        `Confira “${label}”. Informe um número ${positive ? "maior que zero" : "válido"}${Number.isFinite(max) && max < 1e12 ? " até " + formatarNumero(max) : ""}.`,
-      );
-    }
-    return valor;
-  };
+  const {
+      formatarNumero,
+      formatarDuasCasas,
+      formatarInteiro,
+      converterNumero,
+      lerNumeroObrigatorio,
+      normalizarEntradaNumerica,
+    } = window.LFAgroComum,
+    calculos = window.LFAgroCalculos;
+  const fatores = calculos.FATORES;
   // Estes dois criadores devolvem HTML para os campos das calculadoras.
   const criarCampo = (
     id,
@@ -363,14 +326,19 @@
     if (ferramentaAtual === "semeadura") {
       const input = converterNumero(elemento("#seedDensity")?.value);
       return Number.isFinite(input)
-        ? input * (elemento("#seedUnit").value === "m2" ? 10000 : 1)
+        ? input *
+            (elemento("#seedUnit").value === "m2"
+              ? fatores.metrosQuadradosPorHectare
+              : 1)
         : NaN;
     }
     if (ferramentaAtual === "populacao") {
       const r = converterNumero(elemento("#rowSpace")?.value),
         p = converterNumero(elemento("#plantSpace")?.value),
         n = converterNumero(elemento("#plantsPerSpot")?.value);
-      return r > 0 && p > 0 && n > 0 ? (10000 * n) / (r * p) : NaN;
+      return r > 0 && p > 0 && n > 0
+        ? calculos.populacao(r, p, n)
+        : NaN;
     }
     return NaN;
   }
@@ -391,7 +359,7 @@
       const warning = verificarFaixaPopulacao(ha);
       alert.textContent =
         warning ||
-        `População: ${formatarDuasCasas(ha)} plantas/ha (${formatarDuasCasas(ha / 10000)} plantas/m²). ${elemento("#rangeMin").value && elemento("#rangeMax").value ? "Confira os limites locais e a cultivar." : "Cadastre uma faixa de referência para ativar alertas."}`;
+        `População: ${formatarDuasCasas(ha)} plantas/ha (${formatarDuasCasas(ha / fatores.metrosQuadradosPorHectare)} plantas/m²). ${elemento("#rangeMin").value && elemento("#rangeMax").value ? "Confira os limites locais e a cultivar." : "Cadastre uma faixa de referência para ativar alertas."}`;
       alert.classList.toggle("aviso", Boolean(warning));
     } else {
       alert.textContent =
@@ -403,8 +371,8 @@
     elemento("#populationConversion").textContent =
       Number.isFinite(ha) && ha > 0
         ? showUnit
-          ? `${formatarDuasCasas(ha)} plantas/ha = ${formatarDuasCasas(ha / 10000)} plantas/m²`
-          : `${formatarDuasCasas(ha / 10000)} plantas/m² = ${formatarDuasCasas(ha)} plantas/ha`
+          ? `${formatarDuasCasas(ha)} plantas/ha = ${formatarDuasCasas(ha / fatores.metrosQuadradosPorHectare)} plantas/m²`
+          : `${formatarDuasCasas(ha / fatores.metrosQuadradosPorHectare)} plantas/m² = ${formatarDuasCasas(ha)} plantas/ha`
         : "Informe um número válido para visualizar a conversão.";
     const spacing = converterNumero(elemento("#seedSpacing").value),
       g = converterNumero(elemento("#seedGerm").value),
@@ -419,7 +387,14 @@
       loss < 100;
     elemento("#spacingValue").textContent = spacing > 0 ? formatarDuasCasas(spacing) + " m" : "—";
     elemento("#spacingSeedValue").textContent = good
-      ? formatarDuasCasas(((ha / 10000) * spacing) / ((g / 100) * (1 - loss / 100))) +
+      ? formatarDuasCasas(
+          calculos.semeadura(
+            ha / fatores.metrosQuadradosPorHectare,
+            spacing,
+            g,
+            loss,
+          ).sementesPorMetro,
+        ) +
         " sementes/m"
       : "—";
   }
@@ -441,7 +416,10 @@
         const next = elemento("#seedUnit").value,
           raw = converterNumero(elemento("#seedDensity").value);
         if (Number.isFinite(raw)) {
-          const valorConvertido = next === "m2" ? raw / 10000 : raw * 10000;
+          const valorConvertido =
+            next === "m2"
+              ? raw / fatores.metrosQuadradosPorHectare
+              : raw * fatores.metrosQuadradosPorHectare;
           elemento("#seedDensity").value = valorConvertido.toLocaleString("pt-BR", {
             useGrouping: false,
             maximumFractionDigits: 10,
@@ -688,12 +666,58 @@
       label: "Área (ha)",
     });
   }
+  const chaveCacheMunicipios = "lf-agrotech-municipios-ibge-v1";
+  function lerCacheMunicipios(uf) {
+    try {
+      const cache = JSON.parse(
+        localStorage.getItem(chaveCacheMunicipios) || "{}",
+      );
+      const registro = cache[uf];
+      if (
+        !registro ||
+        !Array.isArray(registro.municipios) ||
+        !registro.municipios.length ||
+        !registro.municipios.every((nome) => typeof nome === "string") ||
+        !Number.isFinite(registro.atualizadoEm)
+      )
+        return { municipios: null, atualizadoEm: null, erro: "" };
+      return {
+        municipios: registro.municipios,
+        atualizadoEm: registro.atualizadoEm,
+        erro: "",
+      };
+    } catch (erro) {
+      return { municipios: null, atualizadoEm: null, erro: erro.message };
+    }
+  }
+  function salvarCacheMunicipios(uf, municipios) {
+    try {
+      const cache = JSON.parse(
+        localStorage.getItem(chaveCacheMunicipios) || "{}",
+      );
+      cache[uf] = { municipios, atualizadoEm: Date.now() };
+      localStorage.setItem(chaveCacheMunicipios, JSON.stringify(cache));
+      return "";
+    } catch (erro) {
+      return erro.message;
+    }
+  }
+  function mostrarMunicipios(select, municipios, cidadePreferida = "") {
+    select.replaceChildren(new Option("Selecione o município", ""));
+    municipios.forEach((nome) => select.add(new Option(nome, nome)));
+    if (cidadePreferida && municipios.includes(cidadePreferida))
+      select.value = cidadePreferida;
+  }
   function lerNumeroAnaliseSolo(id, params) {
-    const v = elemento("#" + id).value.trim();
-    if (!v)
+    const campo = elemento("#" + id);
+    const v = campo.value.trim();
+    if (!v) {
+      campo.setAttribute("aria-invalid", "true");
+      campo.focus();
       throw Error(
         `Para este cálculo, preencha “${params.label}” em Análise de solo.`,
       );
+    }
     return lerNumeroObrigatorio(id, params);
   }
   // 5. Cálculos: cada opção valida seus campos e monta uma resposta.
@@ -715,7 +739,7 @@
           }),
           populacaoPorMetroQuadrado =
             elemento("#seedUnit").value === "ha"
-              ? populacaoInformada / 10000
+              ? populacaoInformada / fatores.metrosQuadradosPorHectare
               : populacaoInformada,
           espacamentoEntreLinhas = lerNumeroObrigatorio("seedSpacing", {
             positive: true,
@@ -732,15 +756,16 @@
             max: 99.99,
             label: "Perdas adicionais",
           });
-        const fracaoDeSementesValidas =
-            (germinacaoPercentual / 100) * (1 - perdaPercentual / 100),
-          sementesPorMetro =
-            (populacaoPorMetroQuadrado * espacamentoEntreLinhas) /
-            fracaoDeSementesValidas,
-          sementesPorHectare =
-            (populacaoPorMetroQuadrado * 10000) / fracaoDeSementesValidas,
+        const resultadoSemeadura = calculos.semeadura(
+            populacaoPorMetroQuadrado,
+            espacamentoEntreLinhas,
+            germinacaoPercentual,
+            perdaPercentual,
+          ),
+          sementesPorMetro = resultadoSemeadura.sementesPorMetro,
+          sementesPorHectare = resultadoSemeadura.sementesPorHectare,
           avisoPopulacao = verificarFaixaPopulacao(
-            populacaoPorMetroQuadrado * 10000,
+            populacaoPorMetroQuadrado * fatores.metrosQuadradosPorHectare,
           );
         resposta = {
           label: "SEMENTES POR METRO DE LINHA",
@@ -750,7 +775,9 @@
           details: [
             [
               "População-alvo",
-              formatarDuasCasas(populacaoPorMetroQuadrado * 10000) +
+              formatarDuasCasas(
+                populacaoPorMetroQuadrado * fatores.metrosQuadradosPorHectare,
+              ) +
                 " plantas/ha · " +
                 formatarDuasCasas(populacaoPorMetroQuadrado) +
                 " plantas/m²",
@@ -798,9 +825,11 @@
             max: 1000,
             label: "Plantas por ponto",
           }),
-          populacaoPorHectare =
-            (10000 * plantasPorPonto) /
-            (espacamentoEntreLinhas * espacamentoEntrePlantas);
+          populacaoPorHectare = calculos.populacao(
+            espacamentoEntreLinhas,
+            espacamentoEntrePlantas,
+            plantasPorPonto,
+          );
         const avisoPopulacao = verificarFaixaPopulacao(populacaoPorHectare);
         resposta = {
           label: "POPULAÇÃO ESTIMADA",
@@ -810,7 +839,7 @@
           details: [
             [
               "Densidade",
-              formatarDuasCasas(populacaoPorHectare / 10000) +
+              formatarDuasCasas(              populacaoPorHectare / fatores.metrosQuadradosPorHectare) +
                 " plantas/m²",
             ],
             [
@@ -858,9 +887,11 @@
             max: 200,
             label: "PRNT",
           });
-        const toneladasPorHectare = Math.max(
-          0,
-          (ctc * (saturacaoDesejada - saturacaoAtual)) / prnt,
+        const toneladasPorHectare = calculos.calagem(
+          ctc,
+          saturacaoAtual,
+          saturacaoDesejada,
+          prnt,
         );
         resposta = {
           label: "CALCÁRIO — ESTIMATIVA",
@@ -877,7 +908,10 @@
             ],
             [
               "Equivalente por hectare",
-              formatarNumero(toneladasPorHectare * 1000, 0) + " kg/ha",
+              formatarNumero(
+                toneladasPorHectare * fatores.quilogramasPorTonelada,
+                0,
+              ) + " kg/ha",
             ],
             [
               "V atual → meta",
@@ -896,23 +930,36 @@
       }
       case "gessagem": {
         // Dose ilustrativa = fator do método × teor de argila (%).
-        const argilaInformada =
-          elemento("#clayDirect").value.trim() ||
-          elemento("#soilClay").value.trim();
-        if (!argilaInformada)
+        const campoArgila =
+          elemento("#clayDirect").value.trim()
+            ? elemento("#clayDirect")
+            : elemento("#soilClay");
+        const argilaInformada = campoArgila.value.trim();
+        if (!argilaInformada) {
+          campoArgila.setAttribute("aria-invalid", "true");
+          campoArgila.focus();
           throw Error(
             "Informe o teor de argila (%) no campo do cálculo ou na análise de solo.",
           );
+        }
         const teorDeArgila = converterNumero(argilaInformada);
         if (
           !Number.isFinite(teorDeArgila) ||
           teorDeArgila < 0 ||
           teorDeArgila > 100
-        )
+        ) {
+          campoArgila.setAttribute("aria-invalid", "true");
+          campoArgila.focus();
           throw Error("O teor de argila deve estar entre 0% e 100%.");
+        }
         const fatorDoMetodo =
-            elemento("#gypMethod").value === "perene" ? 75 : 50,
-          quilogramasPorHectare = fatorDoMetodo * teorDeArgila;
+            elemento("#gypMethod").value === "perene"
+              ? fatores.fatorGessagemPerenes
+              : fatores.fatorGessagemAnual,
+          quilogramasPorHectare = calculos.gessagem(
+            fatorDoMetodo,
+            teorDeArgila,
+          );
         resposta = {
           label: "GESSO — ESTIMATIVA TEXTURAL",
           main: quilogramasPorHectare,
@@ -925,7 +972,10 @@
             ],
             [
               "Equivalente",
-              formatarNumero(quilogramasPorHectare / 1000, 3) + " t/ha",
+              formatarNumero(
+                quilogramasPorHectare / fatores.quilogramasPorTonelada,
+                3,
+              ) + " t/ha",
             ],
             ["Argila", formatarNumero(teorDeArgila) + "%"],
           ],
@@ -970,23 +1020,26 @@
             label: "K₂O (%)",
           }),
         };
-        const fracaoDoNutriente =
-          ((teoresDosNutrientes[nutrienteSelecionado] / 100) *
-            percentualDisponivel) /
-          100;
+        const fracaoDoNutriente = calculos.fracaoNutriente(
+          teoresDosNutrientes[nutrienteSelecionado],
+          percentualDisponivel,
+        );
         if (fracaoDoNutriente <= 0)
           throw Error(
             "O produto selecionado não contém teor positivo disponível do nutriente que deseja atender. Confira a composição e a seleção.",
           );
-        const quantidadeDeFertilizante =
-            doseDoNutriente / fracaoDoNutriente,
+        const quantidadeDeFertilizante = calculos.fertilizante(
+            doseDoNutriente,
+            teoresDosNutrientes[nutrienteSelecionado],
+            percentualDisponivel,
+          ),
           totalNaArea = quantidadeDeFertilizante * area,
           produtoSelecionado = PRODUTOS[elemento("#product").value],
           nomesDosNutrientes = { n: "N", p: "P₂O₅", k: "K₂O" };
         const nutrientesFornecidos = Object.entries(teoresDosNutrientes)
           .map(
             ([chave, teor]) =>
-              `${nomesDosNutrientes[chave]}: ${formatarNumero((quantidadeDeFertilizante * teor) / 100, 2)} kg/ha`,
+              `${nomesDosNutrientes[chave]}: ${formatarNumero(quantidadeDeFertilizante * calculos.percentualParaFracao(teor), 2)} kg/ha`,
           )
           .join(" · ");
         resposta = {
@@ -1013,7 +1066,7 @@
         break;
       }
       case "pulverizacao": {
-        // Volume (L/ha) = vazão (L/min) × 600 ÷ velocidade ÷ espaçamento.
+        // Volume (L/ha) = vazão (L/min) × fator de conversão ÷ velocidade ÷ espaçamento.
         const vazaoPorPonta = lerNumeroObrigatorio("nozzleFlow", {
             positive: true,
             max: 1000,
@@ -1034,8 +1087,14 @@
             max: 100000,
             label: "Tanque",
           }),
-          volumePorHectare =
-            (vazaoPorPonta * 600) / (velocidade * distanciaEntrePontas);
+          volumePorHectare = calculos.pulverizacao(
+            vazaoPorPonta,
+            velocidade,
+            distanciaEntrePontas,
+          ),
+          fatorPulverizacao = formatarInteiro(
+            calculos.fatorConversaoPulverizacao,
+          );
         resposta = {
           label: "VOLUME DE CALDA",
           main: volumePorHectare,
@@ -1059,9 +1118,8 @@
               ),
             ],
           ],
-          formula:
-            "Volume de calda (L/ha) = [vazão por ponta (L/min) × 600] ÷ [velocidade (km/h) × distância entre pontas (m)]",
-          calculo: `(${formatarNumero(vazaoPorPonta, 3)} × 600) ÷ (${formatarNumero(velocidade, 2)} × ${formatarNumero(distanciaEntrePontas, 3)}) = ${formatarNumero(volumePorHectare, 2)} L/ha`,
+          formula: `Volume de calda (L/ha) = [vazão por ponta (L/min) × ${fatorPulverizacao}] ÷ [velocidade (km/h) × distância entre pontas (m)]`,
+          calculo: `(${formatarNumero(vazaoPorPonta, 3)} × ${fatorPulverizacao}) ÷ (${formatarNumero(velocidade, 2)} × ${formatarNumero(distanciaEntrePontas, 3)}) = ${formatarNumero(volumePorHectare, 2)} L/ha`,
           method:
             "Vazão em L/min por ponta, velocidade em km/h e distância em metros. O fator 600 converte as unidades.",
           warning:
@@ -1097,11 +1155,12 @@
               label: "Massa de mil grãos",
             });
           const quilogramasPorHectare =
-            (plantasPorMetroQuadrado *
-              estruturasPorPlanta *
-              graosPorEstrutura *
-              massaDeMilGraos) /
-            100;
+            calculos.produtividadePorComponentes(
+              plantasPorMetroQuadrado,
+              estruturasPorPlanta,
+              graosPorEstrutura,
+              massaDeMilGraos,
+            );
           resposta = {
             label: "PRODUTIVIDADE ESTIMADA",
             main: quilogramasPorHectare,
@@ -1110,7 +1169,10 @@
             details: [
               [
                 "Toneladas por hectare",
-                formatarNumero(quilogramasPorHectare / 1000, 2) + " t/ha",
+                formatarNumero(
+                  quilogramasPorHectare / fatores.quilogramasPorTonelada,
+                  2,
+                ) + " t/ha",
               ],
               [
                 "Sacas de 60 kg por hectare",
@@ -1119,7 +1181,11 @@
               ],
               [
                 "Total na área",
-                formatarNumero((quilogramasPorHectare * area) / 1000, 2) +
+                formatarNumero(
+                  (quilogramasPorHectare * area) /
+                    fatores.quilogramasPorTonelada,
+                  2,
+                ) +
                   " t",
               ],
             ],
@@ -1143,8 +1209,10 @@
               max: 1e10,
               label: "Área amostrada",
             }),
-            quilogramasPorHectare =
-              (massaAmostradaKg / areaAmostradaM2) * 10000;
+            quilogramasPorHectare = calculos.produtividadePorAmostra(
+              massaAmostradaKg,
+              areaAmostradaM2,
+            );
           resposta = {
             label: "PRODUTIVIDADE ESTIMADA",
             main: quilogramasPorHectare,
@@ -1153,11 +1221,18 @@
             details: [
               [
                 "Toneladas por hectare",
-                formatarNumero(quilogramasPorHectare / 1000, 2) + " t/ha",
+                formatarNumero(
+                  quilogramasPorHectare / fatores.quilogramasPorTonelada,
+                  2,
+                ) + " t/ha",
               ],
               [
                 "Total na área",
-                formatarNumero((quilogramasPorHectare * area) / 1000, 2) +
+                formatarNumero(
+                  (quilogramasPorHectare * area) /
+                    fatores.quilogramasPorTonelada,
+                  2,
+                ) +
                   " t",
               ],
               [
@@ -1186,18 +1261,7 @@
       );
     return { resposta, area };
   }
-  // 6. Exibição do resultado e relatório para impressão.
-  // Monta o relatório para impressão depois que o cálculo foi confirmado.
-  function adicionarLinhaRelatorio(tbody, label, value) {
-    const row = document.createElement("tr"),
-      head = document.createElement("th"),
-      cell = document.createElement("td");
-    head.scope = "row";
-    head.textContent = label;
-    cell.textContent = String(value ?? "—");
-    row.append(head, cell);
-    tbody.appendChild(row);
-  }
+  // 6. Exibição do resultado e montagem dos dados para o relatório.
   function obterParametrosRelatorio() {
     const rows = [];
     elementos("#operationFields .campo-calculo").forEach((group) => {
@@ -1228,7 +1292,7 @@
       if (Number.isFinite(density) && density > 0)
         rows.push([
           "População considerada",
-          `${formatarDuasCasas(density)} plantas/ha · ${formatarDuasCasas(density / 10000)} plantas/m²`,
+          `${formatarDuasCasas(density)} plantas/ha · ${formatarDuasCasas(density / fatores.metrosQuadradosPorHectare)} plantas/m²`,
         ]);
     }
     if (ferramentaAtual === "calagem") {
@@ -1257,38 +1321,30 @@
     return rows;
   }
   function preencherRelatorioImpressao(resposta, area) {
-    elemento("#printReportTitle").textContent = FERRAMENTAS[ferramentaAtual].title;
-    elemento("#printReportDate").textContent =
-      `Emitido em ${new Date().toLocaleString("pt-BR")}`;
-    const context = elemento("#printContextRows"),
-      params = elemento("#printParameterRows"),
-      results = elemento("#printResultRows");
-    [context, params, results].forEach((el) => el.replaceChildren());
     const city = elemento("#cityManual").hidden
       ? elemento("#city").selectedOptions[0]?.textContent
       : elemento("#cityManual").value.trim();
     const validCity =
       city && !/carregando|selecione|nenhum munic[ií]pio/i.test(city);
     const uf = elemento("#uf").value;
-    [
+    const contexto = [
       ["Cultura", elemento("#crop").selectedOptions[0].textContent],
       ["Estado e município", `${validCity ? city : "Não informado"} / ${uf}`],
       ["Sistema hídrico", elemento("#water").selectedOptions[0].textContent],
       ["Sistema de implantação", elemento("#planting").selectedOptions[0].textContent],
       ["Área do cálculo", `${formatarDuasCasas(area)} ha`],
-    ].forEach(([k, v]) => adicionarLinhaRelatorio(context, k, v));
-    obterParametrosRelatorio().forEach(([k, v]) => adicionarLinhaRelatorio(params, k, v));
-    adicionarLinhaRelatorio(
-      results,
-      resposta.label,
-      `${ferramentaAtual === "semeadura" || ferramentaAtual === "populacao" ? formatarDuasCasas(resposta.main) : formatarNumero(resposta.main, resposta.main < 1 ? 4 : 2)} ${resposta.unit}`,
-    );
-    resposta.details.forEach(([k, v]) => adicionarLinhaRelatorio(results, k, v));
-    elemento("#printFormula").textContent = resposta.formula;
-    elemento("#printCalculation").textContent = resposta.calculo;
-    elemento("#printMethod").textContent = resposta.method;
-    elemento("#printWarning").textContent =
-      resposta.warning || "Confira critérios técnicos para sua região e cultura.";
+    ];
+    const resultadoPrincipal =
+      ferramentaAtual === "semeadura" || ferramentaAtual === "populacao"
+        ? formatarDuasCasas(resposta.main)
+        : formatarNumero(resposta.main, resposta.main < 1 ? 4 : 2);
+    window.LFAgroRelatorios.preencherImpressao({
+      titulo: FERRAMENTAS[ferramentaAtual].title,
+      contexto,
+      parametros: obterParametrosRelatorio(),
+      resposta,
+      resultadoPrincipal: `${resultadoPrincipal} ${resposta.unit}`,
+    });
   }
   function mostrarResultado({ resposta, area }) {
     elemento("#outputTitle").textContent = FERRAMENTAS[ferramentaAtual].title;
@@ -1328,16 +1384,31 @@
       block: "start",
     });
   }
-  // 7. Carrega municípios do IBGE e conecta os eventos da página.
-  // Se a API falhar, permite digitar o município manualmente.
+  // 7. Atualiza municípios pelo IBGE, usando cache local se a rede falhar.
   async function carregarMunicipios() {
     const state = elemento("#uf").value,
       ticket = ++numeroDaRequisicaoIbge,
       select = elemento("#city");
-    select.replaceChildren(new Option("Carregando municípios…", ""));
+    const cacheLido = lerCacheMunicipios(state);
+    const cacheMunicipios = cacheLido.municipios;
+    const cacheError = cacheLido.erro;
+    const dataCache = cacheLido.atualizadoEm
+      ? new Date(cacheLido.atualizadoEm).toLocaleDateString("pt-BR")
+      : "";
+    const mensagemCidade = elemento("#cityMessage");
+    const cidadeAnterior = select.value;
+    if (cacheMunicipios) {
+      mostrarMunicipios(select, cacheMunicipios, cidadeAnterior);
+      mensagemCidade.textContent =
+        `Lista salva em ${dataCache}; conferindo atualizações no IBGE.`;
+    } else {
+      select.replaceChildren(new Option("Carregando municípios…", ""));
+      mensagemCidade.textContent = cacheError
+        ? "Cache local indisponível; consultando o IBGE."
+        : "Municípios via API pública do IBGE.";
+    }
     elemento("#cityManual").hidden = true;
     select.hidden = false;
-    elemento("#cityMessage").textContent = "Municípios via API pública do IBGE.";
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 9000);
@@ -1352,22 +1423,39 @@
       } finally {
         clearTimeout(timeout);
       }
-      if (!response.ok) throw Error("Falha de rede");
+      if (!response.ok)
+        throw Error(`O serviço do IBGE respondeu com status ${response.status}.`);
       const list = await response.json();
       if (ticket !== numeroDaRequisicaoIbge) return;
-      if (!Array.isArray(list) || !list.length) throw Error("Sem municípios");
-      select.replaceChildren(new Option("Selecione o município", ""));
-      list
-        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
-        .forEach((m) => select.add(new Option(m.nome, m.nome)));
+      if (
+        !Array.isArray(list) ||
+        !list.length ||
+        !list.every(
+          (municipio) =>
+            municipio && typeof municipio.nome === "string",
+        )
+      )
+        throw Error("A resposta do IBGE não contém municípios válidos.");
+      const municipios = list
+        .map((municipio) => municipio.nome)
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
       const preferred = state === "DF" ? "Brasília" : "";
-      if (preferred) select.value = preferred;
-    } catch (_) {
+      mostrarMunicipios(select, municipios, cidadeAnterior || preferred);
+      const erroCacheAoSalvar = salvarCacheMunicipios(state, municipios);
+      mensagemCidade.textContent = erroCacheAoSalvar
+        ? "Municípios atualizados do IBGE; não foi possível salvar o cache local."
+        : "Municípios atualizados e salvos localmente.";
+    } catch (erro) {
       if (ticket !== numeroDaRequisicaoIbge) return;
-      select.hidden = true;
-      elemento("#cityManual").hidden = false;
-      elemento("#cityMessage").textContent =
-        "Não foi possível carregar pelo IBGE; digite o município manualmente.";
+      if (cacheMunicipios) {
+        mensagemCidade.textContent =
+          `Não foi possível atualizar no IBGE (${erro.message}). Mantida a lista salva em ${dataCache}.`;
+      } else {
+        select.hidden = true;
+        elemento("#cityManual").hidden = false;
+        mensagemCidade.textContent =
+          `Não foi possível carregar municípios do IBGE (${erro.message}); digite o município manualmente.`;
+      }
     }
   }
   // Inicia a página e conecta os controles aos seus eventos.
@@ -1392,6 +1480,18 @@
   elementos(".link-navegacao").forEach((a) =>
     a.addEventListener("click", fecharMenu),
   );
+  const formularioCalculo = elemento("#agroForm");
+  formularioCalculo.addEventListener("input", (evento) => {
+    const campo = evento.target;
+    if (!(campo instanceof HTMLInputElement)) return;
+    campo.removeAttribute("aria-invalid");
+    elemento("#formError").hidden = true;
+  });
+  formularioCalculo.addEventListener("focusout", (evento) => {
+    const campo = evento.target;
+    if (campo instanceof HTMLInputElement && campo.inputMode === "decimal")
+      normalizarEntradaNumerica(campo);
+  });
   ESTADOS.forEach(([id, name]) =>
     elemento("#uf").add(new Option(name + " (" + id + ")", id)),
   );
@@ -1417,7 +1517,7 @@
   elementos(".botao-ferramenta").forEach((b) =>
     b.addEventListener("click", () => selecionarFerramenta(b.dataset.tool)),
   );
-  elemento("#agroForm").addEventListener("submit", (e) => {
+  formularioCalculo.addEventListener("submit", (e) => {
     e.preventDefault();
     elemento("#formError").hidden = true;
     elementos('[aria-invalid="true"]').forEach((el) =>
@@ -1440,11 +1540,33 @@
       return;
     }
     try {
-      await navigator.clipboard.writeText(textoDoResultado);
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(textoDoResultado);
+          elemento("#copyStatus").textContent = "Resultado copiado.";
+          return;
+        } catch (_) {
+          // Tenta a cópia tradicional se a API moderna estiver bloqueada.
+        }
+      }
+      const campoTemporario = document.createElement("textarea");
+      campoTemporario.value = textoDoResultado;
+      campoTemporario.setAttribute("readonly", "");
+      campoTemporario.style.position = "fixed";
+      campoTemporario.style.opacity = "0";
+      document.body.append(campoTemporario);
+      let copiou = false;
+      try {
+        campoTemporario.select();
+        copiou = document.execCommand("copy");
+      } finally {
+        campoTemporario.remove();
+      }
+      if (!copiou) throw Error("O navegador recusou a cópia.");
       elemento("#copyStatus").textContent = "Resultado copiado.";
-    } catch (_) {
+    } catch (erro) {
       elemento("#copyStatus").textContent =
-        "A cópia exige HTTPS ou permissão do navegador.";
+        `Não foi possível copiar o resultado: ${erro.message}`;
     }
   });
   elemento("#printResult").addEventListener("click", () => {
